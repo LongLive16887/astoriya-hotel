@@ -6,7 +6,7 @@ import { DEFAULT_CONTENT, DEFAULT_POSTS } from '../src/content/defaults'
 import { addDaysIso, todayIso } from '../src/lib/format'
 import { createApp } from './app'
 import { createAdmin, hashPassword } from './auth'
-import { seedContent } from './content'
+import { getContent, saveContent, seedContent } from './content'
 import { openDb } from './db'
 import { EventHub } from './events'
 
@@ -19,11 +19,13 @@ const NOW = Date.UTC(2026, 8, 24, 9, 0)
 const TODAY = todayIso(new Date(NOW))
 const HOST = 'astoria.test'
 
-async function setup() {
+/** A seeded site. The booking form is off in the built-in content; most tests need it on. */
+async function setup({ bookingForm = true } = {}) {
   const dataDir = mkdtempSync(path.join(tmpdir(), 'astoria-'))
   mkdirSync(path.join(dataDir, 'uploads'))
   const db = openDb(':memory:')
   seedContent(db, NOW)
+  if (bookingForm) saveContent(db, 'settings', { ...DEFAULT_CONTENT.settings, bookingForm }, getContent(db, 'settings')!.version, 'test', NOW)
   let clock = NOW
   const events = new EventHub()
   const app = createApp({
@@ -122,6 +124,23 @@ describe('public API', () => {
     expect((await send('POST', '/api/bookings', booking({ roomId: 'double-deluxe', adults: 1, children: 1 }))).status).toBe(201)
     // Without a room the hotel finds rooms for the whole group.
     expect((await send('POST', '/api/bookings', booking({ roomId: '', adults: 4, children: 1 }))).status).toBe(201)
+  })
+
+  it('takes no booking requests while the form is switched off', async () => {
+    const { send, login, db } = await setup({ bookingForm: false })
+    const refused = await send('POST', '/api/bookings', booking())
+    expect(refused.status).toBe(403)
+    expect(await refused.json()).toEqual({ error: 'booking_disabled' })
+    const { listBookings } = await import('./bookings')
+    expect(listBookings(db, { limit: 10 })).toEqual([])
+
+    // An admin switches the form on in the site settings.
+    const { cookie } = await login()
+    const stored = await (await send('GET', '/api/admin/content/settings', undefined, { cookie })).json()
+    expect(stored.data.bookingForm).toBe(false)
+    const saved = await send('PUT', '/api/admin/content/settings', { data: { ...stored.data, bookingForm: true }, version: stored.version }, { cookie })
+    expect(saved.status).toBe(200)
+    expect((await send('POST', '/api/bookings', booking())).status).toBe(201)
   })
 
   it('refuses requests sent from another site', async () => {

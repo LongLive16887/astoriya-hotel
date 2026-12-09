@@ -8,6 +8,7 @@ import { ImageField } from '../components/ImageFields'
 import { Field, LocalizedField } from '../components/LocalizedField'
 import { PageHeader, Spinner } from '../components/PageHeader'
 import { SaveBar } from '../components/SaveBar'
+import { Switch } from '../components/Switch'
 import { useUnsavedChanges } from '../components/useUnsavedChanges'
 import { saveSettings, useContentDoc } from '../lib/content'
 import { mergeEdits } from '../lib/merge'
@@ -118,6 +119,18 @@ function SettingsForm({ initial, error }: { initial: SiteSettings; error: string
             </div>
           </div>
           <LocalizedField label="Адрес" value={s.address} onChange={(v) => set('address', v)} />
+        </section>
+
+        <section className="a-card">
+          <h2 className="a-card__title">Бронирование</h2>
+          <div className="a-field">
+            <Switch checked={s.bookingForm} onChange={(v) => set('bookingForm', v)} label="Принимать заявки через форму на сайте" />
+            <p className="a-hint">
+              {s.bookingForm
+                ? 'Гости выбирают даты и номер и отправляют заявку — она появляется в разделе «Заявки».'
+                : 'Форма выключена: по кнопке «Забронировать» гости видят только контакты отеля — телефон, Telegram, WhatsApp. Новые заявки не приходят.'}
+            </p>
+          </div>
         </section>
 
         <section className="a-card">

@@ -310,6 +310,15 @@
   gap: 8px;
 }
 
+.booking-card__hint {
+  color: var(--ink-2);
+}
+
+.booking-card__direct {
+  display: grid;
+  gap: 10px;
+}
+
 /* Post page ----------------------------------------------------------------------- */
 
 .post-page__inner {

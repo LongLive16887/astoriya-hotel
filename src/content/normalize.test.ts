@@ -46,6 +46,13 @@ describe('normalizeSettings', () => {
     expect(settings.hero.image).toBe(DEFAULT_CONTENT.settings.hero.image)
   })
 
+  it('keeps the booking form off until it is switched on', () => {
+    // Settings saved before the switch existed have no such field.
+    expect(normalizeSettings({ phone: '+998 90 000 00 00' }, DEFAULT_CONTENT.settings).bookingForm).toBe(false)
+    expect(normalizeSettings({ bookingForm: true }, DEFAULT_CONTENT.settings).bookingForm).toBe(true)
+    expect(normalizeSettings({ bookingForm: 'yes' }, DEFAULT_CONTENT.settings).bookingForm).toBe(false)
+  })
+
   it('ignores values of the wrong type', () => {
     const settings = normalizeSettings({ phone: 42, location: { lat: 'x', lng: 66.9 }, highlights: 'nope' }, DEFAULT_CONTENT.settings)
     expect(settings.phone).toBe(DEFAULT_CONTENT.settings.phone)

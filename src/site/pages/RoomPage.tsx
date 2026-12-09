@@ -1,8 +1,8 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BedDouble, Clock, Images, Maximize2, Phone, Users } from 'lucide-react'
-import { TelegramIcon } from '../../components/BrandIcons'
+import { TelegramIcon, WhatsAppIcon } from '../../components/BrandIcons'
 import { AMENITY_ICONS } from '../../components/icons'
 import { Img } from '../../components/Img'
 import { Lightbox } from '../../components/Lightbox'
@@ -13,7 +13,7 @@ import type { Room } from '../../content/types'
 import { useLang } from '../../i18n/useLang'
 import { BOOKING_LIMITS } from '../../lib/booking'
 import { addDaysIso, formatUsd, formatUzs, todayIso } from '../../lib/format'
-import { telegramHref, telHref } from '../../lib/links'
+import { telegramHref, telHref, whatsappHref } from '../../lib/links'
 import { useOpenBooking } from '../booking/context'
 import { sectionLink } from '../layout/nav'
 import { RoomCard } from '../sections/RoomCard'
@@ -49,25 +49,12 @@ function RoomDetails({ room, others }: { room: Room; others: Room[] }) {
   const { t } = useTranslation()
   const lang = useLang()
   const { settings } = useContent()
-  const openBooking = useOpenBooking()
-  const id = useId()
   const [lightbox, setLightbox] = useState<number | null>(null)
-  const [checkIn, setCheckIn] = useState('')
-  const [checkOut, setCheckOut] = useState('')
-  // A request can book at most BOOKING_LIMITS.maxAdults adults, even for a bigger room.
-  const maxAdults = Math.max(1, Math.min(room.guests, BOOKING_LIMITS.maxAdults))
-  const [adults, setAdults] = useState(Math.min(2, maxAdults))
-  const today = todayIso()
 
   const name = tr(room.name, lang)
   const summary = tr(room.summary, lang)
   const beds = tr(room.beds, lang)
   const images = room.images
-
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    openBooking({ roomId: room.id, checkIn, checkOut, adults })
-  }
 
   return (
     <article className="page room-page">
@@ -143,85 +130,7 @@ function RoomDetails({ room, others }: { room: Room; others: Room[] }) {
           </div>
 
           <aside className="room-page__aside">
-            <form className="booking-card" onSubmit={onSubmit}>
-              {(room.priceUzs > 0 || room.priceUsd > 0) && (
-                <p className="booking-card__price">
-                  <strong>{room.priceUzs > 0 ? formatUzs(room.priceUzs, lang) : formatUsd(room.priceUsd)}</strong>
-                  <span>
-                    {t('rooms.priceNote')}
-                    {room.priceUzs > 0 && room.priceUsd > 0 && ` · ≈ ${formatUsd(room.priceUsd)}`}
-                  </span>
-                </p>
-              )}
-              <div className="booking-card__fields">
-                <div className="field">
-                  <label className="field__label" htmlFor={`${id}-in`}>
-                    {t('booking.checkIn')}
-                  </label>
-                  <input
-                    id={`${id}-in`}
-                    className="field__control"
-                    type="date"
-                    min={today}
-                    value={checkIn}
-                    onChange={(e) => {
-                      const value = e.target.value
-                      setCheckIn(value)
-                      if (value && (!checkOut || checkOut <= value)) setCheckOut(addDaysIso(value, 1))
-                    }}
-                  />
-                </div>
-                <div className="field">
-                  <label className="field__label" htmlFor={`${id}-out`}>
-                    {t('booking.checkOut')}
-                  </label>
-                  <input
-                    id={`${id}-out`}
-                    className="field__control"
-                    type="date"
-                    min={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)}
-                    value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
-                  />
-                </div>
-                <div className="field field--wide">
-                  <label className="field__label" htmlFor={`${id}-adults`}>
-                    {t('booking.adults')}
-                  </label>
-                  <select
-                    id={`${id}-adults`}
-                    className="field__control"
-                    value={adults}
-                    onChange={(e) => setAdults(Number(e.target.value))}
-                  >
-                    {Array.from({ length: maxAdults }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={n}>
-                        {t('units.adults', { count: n })}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <button type="submit" className="btn btn--primary btn--block">
-                {t('actions.bookThisRoom')}
-              </button>
-              <p className="booking-card__policies">
-                <Clock size={16} />
-                {t('rooms.policies', { checkIn: settings.checkIn, checkOut: settings.checkOut })}
-              </p>
-              <div className="booking-card__contacts">
-                <a href={telHref(settings.phone)} className="btn btn--outline btn--sm">
-                  <Phone />
-                  {t('actions.call')}
-                </a>
-                {settings.telegram && (
-                  <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="btn btn--outline btn--sm">
-                    <TelegramIcon />
-                    {t('actions.telegram')}
-                  </a>
-                )}
-              </div>
-            </form>
+            <BookingCard room={room} />
           </aside>
         </div>
       </div>
@@ -241,6 +150,143 @@ function RoomDetails({ room, others }: { room: Room; others: Room[] }) {
 
       <Lightbox images={images.map((src) => ({ src, caption: name }))} index={lightbox} onChange={setLightbox} />
     </article>
+  )
+}
+
+/** Price and the way to book: the dates form, or the hotel's contacts while the form is off. */
+function BookingCard({ room }: { room: Room }) {
+  const { t } = useTranslation()
+  const lang = useLang()
+  const { settings } = useContent()
+
+  const price = (room.priceUzs > 0 || room.priceUsd > 0) && (
+    <p className="booking-card__price">
+      <strong>{room.priceUzs > 0 ? formatUzs(room.priceUzs, lang) : formatUsd(room.priceUsd)}</strong>
+      <span>
+        {t('rooms.priceNote')}
+        {room.priceUzs > 0 && room.priceUsd > 0 && ` · ≈ ${formatUsd(room.priceUsd)}`}
+      </span>
+    </p>
+  )
+  const policies = (
+    <p className="booking-card__policies">
+      <Clock size={16} />
+      {t('rooms.policies', { checkIn: settings.checkIn, checkOut: settings.checkOut })}
+    </p>
+  )
+
+  if (!settings.bookingForm) {
+    return (
+      <div className="booking-card">
+        {price}
+        <p className="booking-card__hint">{t('booking.contactHint')}</p>
+        <div className="booking-card__direct">
+          <a href={telHref(settings.phone)} className="btn btn--primary btn--block" aria-label={`${t('actions.call')}: ${settings.phone}`}>
+            <Phone />
+            {settings.phone}
+          </a>
+          {settings.telegram && (
+            <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="btn btn--outline btn--block">
+              <TelegramIcon />
+              {t('actions.telegram')}
+            </a>
+          )}
+          {settings.whatsapp && (
+            <a href={whatsappHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn--outline btn--block">
+              <WhatsAppIcon />
+              {t('actions.whatsapp')}
+            </a>
+          )}
+        </div>
+        {policies}
+      </div>
+    )
+  }
+
+  return <BookingCardForm room={room} price={price} policies={policies} />
+}
+
+function BookingCardForm({ room, price, policies }: { room: Room; price: ReactNode; policies: ReactNode }) {
+  const { t } = useTranslation()
+  const { settings } = useContent()
+  const openBooking = useOpenBooking()
+  const id = useId()
+  const [checkIn, setCheckIn] = useState('')
+  const [checkOut, setCheckOut] = useState('')
+  // A request can book at most BOOKING_LIMITS.maxAdults adults, even for a bigger room.
+  const maxAdults = Math.max(1, Math.min(room.guests, BOOKING_LIMITS.maxAdults))
+  const [adults, setAdults] = useState(Math.min(2, maxAdults))
+  const today = todayIso()
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    openBooking({ roomId: room.id, checkIn, checkOut, adults })
+  }
+
+  return (
+    <form className="booking-card" onSubmit={onSubmit}>
+      {price}
+      <div className="booking-card__fields">
+        <div className="field">
+          <label className="field__label" htmlFor={`${id}-in`}>
+            {t('booking.checkIn')}
+          </label>
+          <input
+            id={`${id}-in`}
+            className="field__control"
+            type="date"
+            min={today}
+            value={checkIn}
+            onChange={(e) => {
+              const value = e.target.value
+              setCheckIn(value)
+              if (value && (!checkOut || checkOut <= value)) setCheckOut(addDaysIso(value, 1))
+            }}
+          />
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={`${id}-out`}>
+            {t('booking.checkOut')}
+          </label>
+          <input
+            id={`${id}-out`}
+            className="field__control"
+            type="date"
+            min={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)}
+            value={checkOut}
+            onChange={(e) => setCheckOut(e.target.value)}
+          />
+        </div>
+        <div className="field field--wide">
+          <label className="field__label" htmlFor={`${id}-adults`}>
+            {t('booking.adults')}
+          </label>
+          <select id={`${id}-adults`} className="field__control" value={adults} onChange={(e) => setAdults(Number(e.target.value))}>
+            {Array.from({ length: maxAdults }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {t('units.adults', { count: n })}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <button type="submit" className="btn btn--primary btn--block">
+        {t('actions.bookThisRoom')}
+      </button>
+      {policies}
+      <div className="booking-card__contacts">
+        <a href={telHref(settings.phone)} className="btn btn--outline btn--sm">
+          <Phone />
+          {t('actions.call')}
+        </a>
+        {settings.telegram && (
+          <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="btn btn--outline btn--sm">
+            <TelegramIcon />
+            {t('actions.telegram')}
+          </a>
+        )}
+      </div>
+    </form>
   )
 }
 

@@ -4,7 +4,7 @@ const uz: Dict = {
   meta: {
     title: 'Astoria Boutique & SPA — Samarqanddagi butik-mehmonxona',
     description:
-      'Samarqand markazidagi butik-mehmonxona: nonushtali nafis xonalar, yopiq basseyn, sauna va hammom, shahar manzarali terrasa. Onlayn bron qilish.',
+      'Samarqand markazidagi butik-mehmonxona: nonushtali nafis xonalar, yopiq basseyn, sauna va hammom, shahar manzarali terrasa.',
   },
   a11y: {
     skip: 'Asosiy qismga oʻtish',
@@ -81,6 +81,7 @@ const uz: Dict = {
     eyebrow: 'Joylashish',
     title: 'Xonalar va narxlar',
     subtitle: 'Juftliklar, doʻstlar va oilalar uchun shinam xonalar — mosini tanlang va soʻrov yuboring.',
+    subtitleContact: 'Juftliklar, doʻstlar va oilalar uchun shinam xonalar — mosini tanlang va biz bilan bogʻlaning.',
     note: 'Narx bir kecha uchun bir xonaga koʻrsatilgan. Kelish {{checkIn}} dan, ketish {{checkOut}} gacha.',
     amenities: 'Xonadagi qulayliklar',
     about: 'Xona haqida',
@@ -196,6 +197,9 @@ const uz: Dict = {
     sending: 'Yuborilmoqda…',
     consent: 'Tugmani bosish orqali siz bron qilish uchun shaxsiy maʼlumotlaringizni qayta ishlashga rozilik bildirasiz.',
     orContact: 'yoki biz bilan toʻgʻridan-toʻgʻri bogʻlaning',
+    contactTitle: 'Xona bron qilish',
+    contactText: 'Biz bilan toʻgʻridan-toʻgʻri bogʻlaning — sanalaringizga mos xonani tanlaymiz va barcha savollaringizga javob beramiz.',
+    contactHint: 'Xonani bron qilish uchun qoʻngʻiroq qiling yoki bizga yozing.',
     successTitle: 'Soʻrov yuborildi',
     successText: 'Rahmat, {{name}}! Tez orada {{phone}} raqami orqali siz bilan bogʻlanamiz.',
     done: 'Tayyor',

@@ -8,8 +8,13 @@ import { addDaysIso, todayIso } from '../../lib/format'
 import { useOpenBooking } from '../booking/context'
 import './BookingBar.css'
 
-/** Quick date picker under the hero; hands the values over to the booking form. */
+/** Quick date picker under the hero; hands the values over to the booking form. Hidden while the form is off. */
 export function BookingBar() {
+  const { settings } = useContent()
+  return settings.bookingForm ? <BookingBarForm /> : null
+}
+
+function BookingBarForm() {
   const { t } = useTranslation()
   const lang = useLang()
   const { rooms } = useContent()

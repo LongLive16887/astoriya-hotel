@@ -17,7 +17,7 @@ export function Rooms() {
           center
           eyebrow={t('rooms.eyebrow')}
           title={t('rooms.title')}
-          subtitle={t('rooms.subtitle')}
+          subtitle={settings.bookingForm ? t('rooms.subtitle') : t('rooms.subtitleContact')}
         />
         {visible.length > 0 ? (
           <div className="rooms-grid">

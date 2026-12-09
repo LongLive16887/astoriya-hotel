@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Download, Inbox, Search } from 'lucide-react'
 import { BOOKING_STATUSES, type BookingStatus } from '../../content/types'
+import { BookingFormNotice } from '../components/BookingFormNotice'
 import { EmptyState, PageHeader, Spinner } from '../components/PageHeader'
 import { StatusBadge } from '../components/StatusBadge'
 import { bookingsToCsv, useBooking, useBookings, type Booking } from '../lib/bookings'
@@ -80,6 +81,8 @@ export function BookingsPage() {
           </button>
         }
       />
+
+      <BookingFormNotice />
 
       <div className="a-tabs" role="tablist" aria-label="Статус заявок">
         {TABS.map((t) => (

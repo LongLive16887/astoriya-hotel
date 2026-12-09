@@ -4,7 +4,7 @@ const en: Dict = {
   meta: {
     title: 'Astoria Boutique & SPA — boutique hotel in Samarkand',
     description:
-      'A boutique hotel in the centre of Samarkand: elegant rooms with breakfast, an indoor pool, a sauna and hammam, and a terrace with city views. Book online.',
+      'A boutique hotel in the centre of Samarkand: elegant rooms with breakfast, an indoor pool, a sauna and hammam, and a terrace with city views.',
   },
   a11y: {
     skip: 'Skip to content',
@@ -81,6 +81,7 @@ const en: Dict = {
     eyebrow: 'Accommodation',
     title: 'Rooms & rates',
     subtitle: 'Cosy rooms for couples, friends and families — pick the one that suits you and send a request.',
+    subtitleContact: 'Cosy rooms for couples, friends and families — pick the one that suits you and get in touch.',
     note: 'Rates are per room per night. Check-in from {{checkIn}}, check-out until {{checkOut}}.',
     amenities: 'In the room',
     about: 'About the room',
@@ -196,6 +197,9 @@ const en: Dict = {
     sending: 'Sending…',
     consent: 'By sending the request you agree to the processing of your personal data for this booking.',
     orContact: 'or contact us directly',
+    contactTitle: 'Book a room',
+    contactText: 'Contact us directly — we will find a room for your dates and answer any questions.',
+    contactHint: 'To book this room, call or message us.',
     successTitle: 'Request sent',
     successText: 'Thank you, {{name}}! We will contact you at {{phone}} shortly.',
     done: 'Done',

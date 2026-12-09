@@ -36,6 +36,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     location: { lat: 39.648261, lng: 66.956892 },
     checkIn: '14:00',
     checkOut: '12:00',
+    bookingForm: false,
     hero: {
       title: {
         uz: 'Bir marta qoling,\nxotiralar qoladi\nabadiy',

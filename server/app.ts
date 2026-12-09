@@ -6,7 +6,8 @@ import { HTTPException } from 'hono/http-exception'
 import { streamSSE } from 'hono/streaming'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { serveStatic } from '@hono/node-server/serve-static'
-import { normalizeListDoc } from '../src/content/normalize'
+import { DEFAULT_CONTENT } from '../src/content/defaults'
+import { normalizeListDoc, normalizeSettings } from '../src/content/normalize'
 import { validateBooking, cleanBooking, BOOKING_LIMITS } from '../src/lib/booking'
 import { addDaysIso, todayIso } from '../src/lib/format'
 import {
@@ -161,6 +162,9 @@ export function createApp({ db, config, events = new EventHub(), now = Date.now 
   })
 
   app.post('/api/bookings', bodyLimit({ maxSize: 16 * KB, onError: tooLarge }), async (c) => {
+    // The hotel can switch the form off in the site settings; the site then shows its contacts only.
+    const settings = normalizeSettings(getContent(db, 'settings')?.data, DEFAULT_CONTENT.settings)
+    if (!settings.bookingForm) return c.json({ error: 'booking_disabled' }, 403)
     const ip = clientIp(c)
     for (const [limiter, key] of [
       [limits.booking, ip],

@@ -76,6 +76,8 @@ export interface SiteSettings {
   location: { lat: number; lng: number }
   checkIn: string
   checkOut: string
+  /** Guests can send booking requests from the site. When off, the site only shows how to contact the hotel. */
+  bookingForm: boolean
   hero: {
     title: Localized
     subtitle: Localized

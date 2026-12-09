@@ -726,6 +726,12 @@ select.a-input {
   font-size: 0.85rem;
 }
 
+.a-alert a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .a-alert--danger {
   background: var(--a-danger-bg);
   color: var(--a-danger);

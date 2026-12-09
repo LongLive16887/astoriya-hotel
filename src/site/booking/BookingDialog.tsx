@@ -12,6 +12,7 @@ import { ApiError } from '../../lib/api'
 import { addDaysIso, formatDate, formatUzs, nightsBetween, todayIso } from '../../lib/format'
 import { telegramHref, telHref } from '../../lib/links'
 import { submitBooking } from '../../lib/publicApi'
+import { BookingContacts } from './BookingContacts'
 import type { BookingPrefill } from './context'
 import './BookingDialog.css'
 
@@ -22,9 +23,17 @@ interface BookingDialogProps {
 }
 
 export function BookingDialog({ prefill, onClose }: BookingDialogProps) {
+  const { settings } = useContent()
+  // While the hotel does not take requests from the site, the dialog only says how to reach it.
+  const form = settings.bookingForm
   return (
-    <Dialog open={prefill !== null} onClose={onClose} labelledBy="booking-title" className="dialog--sheet booking">
-      {prefill && <BookingForm prefill={prefill} onClose={onClose} />}
+    <Dialog
+      open={prefill !== null}
+      onClose={onClose}
+      labelledBy="booking-title"
+      className={`dialog--sheet booking ${form ? '' : 'booking--contacts'}`}
+    >
+      {prefill && (form ? <BookingForm prefill={prefill} onClose={onClose} /> : <BookingContacts onClose={onClose} />)}
     </Dialog>
   )
 }

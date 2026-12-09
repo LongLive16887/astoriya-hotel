@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Bell, BedDouble, CalendarCheck, ExternalLink, ImagePlus, Inbox, Newspaper, TrendingUp } from 'lucide-react'
 import { addDaysIso, todayIso } from '../../lib/format'
 import { useAdminUser } from '../auth/context'
+import { BookingFormNotice } from '../components/BookingFormNotice'
 import { useToast } from '../components/feedback'
 import { EmptyState, PageHeader } from '../components/PageHeader'
 import { StatusBadge } from '../components/StatusBadge'
@@ -44,6 +45,8 @@ export function DashboardPage() {
           </a>
         }
       />
+
+      <BookingFormNotice />
 
       <div className="a-stat-grid">
         <Link to="/admin/bookings?status=new" className="a-stat a-stat--accent">
