@@ -98,8 +98,21 @@ report() {
   for home in /root /home/*; do ls -d "$home"/*/ 2>/dev/null; done
 
   section firewall
-  ufw status 2>/dev/null
+  ufw status verbose 2>/dev/null | head -30
   iptables -S INPUT 2>/dev/null | head -20
+
+  # What may drop the deploy's SSH connections: bans and connection limits.
+  section "ssh protection"
+  sshd -T 2>/dev/null | grep -Ei '^(maxstartups|persourcemaxstartups|persourcepenalties|maxauthtries|logingracetime) '
+  systemctl is-active fail2ban sshguard crowdsec 2>/dev/null | paste -sd' ' -
+  if command -v fail2ban-client >/dev/null; then
+    fail2ban-client status 2>&1 | head -4
+    for setting in maxretry findtime bantime; do echo "sshd $setting: $(fail2ban-client get sshd "$setting" 2>&1 | head -1)"; done
+    fail2ban-client status sshd 2>&1 | grep -Ei 'currently|total' | sed 's/^[^A-Za-z]*//'
+    grep -rhsE '^[[:space:]]*(mode|filter|maxretry|findtime|bantime|enabled|port)[[:space:]]*=' /etc/fail2ban/jail.local /etc/fail2ban/jail.d/ | sort | uniq -c | head -20
+  fi
+  iptables -S 2>/dev/null | grep -Ei 'dport 22|recent|hashlimit|connlimit|f2b|sshguard' | head -20
+  nft list ruleset 2>/dev/null | grep -Ei 'dport (22|ssh)|limit rate|f2b|sshguard' | head -20
 
   section astoria
   ls -la /opt/astoria /var/lib/astoria /etc/astoria 2>/dev/null
