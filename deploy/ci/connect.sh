@@ -31,8 +31,9 @@ if [ -z "${VPS_SSH_KEY:-}" ] && [ -z "${SERVER_SSH_PASSWORD:-}" ]; then
   exit 1
 fi
 
-if [ -f deploy/server/known_hosts ]; then
-  cp deploy/server/known_hosts ~/.ssh/known_hosts
+if [ -f deploy/ci/known_hosts ]; then
+  # The server's key is pinned: no connection is spent on asking for it.
+  cp deploy/ci/known_hosts ~/.ssh/known_hosts
 else
   # One key type is one connection; all types only if the server has no Ed25519 key.
   ssh-keyscan -T 20 -t ed25519 -p "$port" "$host" > ~/.ssh/known_hosts 2>/dev/null || true
@@ -43,7 +44,7 @@ else
   fi
   echo "Server host key (first connection, not pinned yet):"
   ssh-keygen -lf ~/.ssh/known_hosts
-  # To pin it, save this line after the server's address as deploy/server/known_hosts.
+  # To pin it, save this line after the server's address as deploy/ci/known_hosts.
   cut -d' ' -f2- ~/.ssh/known_hosts
 fi
 
@@ -76,7 +77,7 @@ login() {
     if "$@" "$probe" < /dev/null 2> ~/.ssh/login_error; then return 0; fi
     if grep -q 'Permission denied' ~/.ssh/login_error; then return 1; fi
     if grep -q 'Host key verification failed' ~/.ssh/login_error; then
-      echo "::error::The server's host key is not the one in deploy/server/known_hosts. If the server was reinstalled, delete that file and run again."
+      echo "::error::The server's host key is not the one in deploy/ci/known_hosts (or VPS_HOST is not the address written there). If the server was reinstalled, delete that file and run again."
       exit 1
     fi
     problem="$(grep -vE '^(debug|Warning: Permanently added)' ~/.ssh/login_error | tail -1)"
