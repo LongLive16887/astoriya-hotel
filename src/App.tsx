@@ -1,35 +1,30 @@
-import { useEffect } from 'react'
-import Header from './components/Header/Header'
-import Hero from './components/Hero/Hero'
-import About from './components/About/About'
-import Services from './components/Services/Services'
-import Rooms from './components/Rooms/Rooms'
-import Blog from './components/Blog/Blog'
-import Reviews from './components/Reviews/Reviews'
-import Contact from './components/Contact/Contact'
-import Footer from './components/Footer/Footer'
+import { lazy, Suspense } from 'react'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { I18nextProvider } from 'react-i18next'
+import { RouteError } from './components/RouteError'
+import { Splash } from './components/Splash'
+import { i18nFor } from './i18n'
+import { siteRoutes } from './routes'
 
-function App() {
-  useEffect(() => {
-    // Initialize AOS
-    if (typeof window !== 'undefined' && window.AOS) {
-      window.AOS.init()
-    }
-  }, [])
+// The admin panel is downloaded only when someone opens /admin.
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
-  return (
-    <div className="App">
-      <Header />
-      <Hero />
-      <About />
-      <Services />
-      <Rooms />
-      <Blog />
-      <Reviews />
-      <Contact />
-      <Footer />
-    </div>
-  )
+const router = createBrowserRouter([
+  {
+    path: '/admin/*',
+    // The admin panel is in Russian whatever language the site was last shown in.
+    element: (
+      <I18nextProvider i18n={i18nFor('ru')}>
+        <Suspense fallback={<Splash />}>
+          <AdminApp />
+        </Suspense>
+      </I18nextProvider>
+    ),
+    errorElement: <RouteError lang="ru" />,
+  },
+  ...siteRoutes,
+])
+
+export default function App() {
+  return <RouterProvider router={router} />
 }
-
-export default App

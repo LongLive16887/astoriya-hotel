@@ -1,0 +1,75 @@
+# Managed by deploy/server/setup.sh: changes made here are replaced on the next setup.
+
+(astoria) {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3001 {
+			# Server-Sent Events for the admin panel must not be buffered.
+			flush_interval -1
+		}
+	}
+
+	handle_path /uploads/* {
+		root * /var/lib/astoria/uploads
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Hashed build files never change; a missing one is a 404, not the page.
+	handle /assets/* {
+		root * /opt/astoria/current/dist
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle /images/* {
+		root * /opt/astoria/current/dist
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+
+	handle {
+		root * /opt/astoria/current/dist
+
+		# The other files of the build (icons, the preview picture). index.html is the template
+		# of the pages, not a page.
+		@file {
+			file
+			not path / /index.html
+		}
+		handle @file {
+			header Cache-Control "no-cache"
+			file_server
+		}
+
+		# Anything else is a page: the server renders it, so that search engines and visitors
+		# get the text at once. It also writes robots.txt and sitemap.xml.
+		handle {
+			reverse_proxy 127.0.0.1:3001
+		}
+	}
+
+	# While the server restarts (an update takes a second or two), the answer keeps its error
+	# status, so search engines come back later, but carries the app without a rendered page:
+	# a visitor's browser builds the page itself.
+	handle_errors {
+		@page {
+			expression `{http.error.status_code} in [502, 503, 504]`
+			not path /api/* /robots.txt /sitemap.xml
+		}
+		handle @page {
+			root * /opt/astoria/current/dist
+			rewrite * /index.html
+			header Cache-Control "no-store"
+			file_server
+		}
+	}
+}

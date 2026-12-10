@@ -1,0 +1,4 @@
+# The SSH host key of the production server. With it the deploy talks only to that machine and
+# does not have to ask for the key first. If the server is reinstalled, delete this file and
+# run the Server setup workflow: its log prints the new key to put here.
+13.140.177.106 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICrLmiEKCKdvOimSq71pBjSAMUl6GMhCRlJhzzpnIHOJ
