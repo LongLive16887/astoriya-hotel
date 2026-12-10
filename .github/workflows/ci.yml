@@ -31,11 +31,6 @@ jobs:
 
       - run: npm ci
 
-      - name: Site address for link previews
-        run: |
-          . deploy/config.env
-          if [ -n "$DOMAIN" ]; then echo "VITE_SITE_URL=https://$DOMAIN" >> "$GITHUB_ENV"; fi
-
       - run: npm run lint
       - run: npm test
       - run: npm run build
@@ -97,5 +92,10 @@ jobs:
             echo "::warning::$DOMAIN does not point to the server yet (DNS gives: $(echo $domain_ips)), so the site was not checked from outside."
             exit 0
           fi
-          version="$(curl -fsS --max-time 20 "https://$DOMAIN/api/health" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
-          if [ "$version" = "$SHA" ]; then echo "https://$DOMAIN runs $SHA"; else echo "::error::https://$DOMAIN reports ${version:-nothing}"; exit 1; fi
+          if WWW="$WWW" bash deploy/ci/check-site.sh "https://$DOMAIN" "$SHA" > check.log; then
+            cat check.log
+          else
+            cat check.log
+            echo "::error::https://$DOMAIN: $(grep -c '^FAIL' check.log) outside checks failed, the first: $(grep -m1 '^FAIL' check.log)"
+            exit 1
+          fi

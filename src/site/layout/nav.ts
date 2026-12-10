@@ -15,6 +15,9 @@ export const NAV_SECTIONS = [
 
 export const sectionLink = (id: string) => ({ pathname: '/', hash: `#${id}` })
 
+/** Link state for a navigation that shows the same page differently (another language): no scrolling. */
+export const KEEP_SCROLL = { keepScroll: true }
+
 /** Reviews the home page shows: the section disappears when there are none. */
 export const shownReviews = (reviews: Review[], lang: Lang) => reviews.filter((r) => r.visible && tr(r.text, lang))
 

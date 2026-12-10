@@ -38,8 +38,38 @@
 
 	handle {
 		root * /opt/astoria/current/dist
-		header Cache-Control "no-cache"
-		try_files {path} /index.html
-		file_server
+
+		# The other files of the build (icons, the preview picture). index.html is the template
+		# of the pages, not a page.
+		@file {
+			file
+			not path / /index.html
+		}
+		handle @file {
+			header Cache-Control "no-cache"
+			file_server
+		}
+
+		# Anything else is a page: the server renders it, so that search engines and visitors
+		# get the text at once. It also writes robots.txt and sitemap.xml.
+		handle {
+			reverse_proxy 127.0.0.1:3001
+		}
+	}
+
+	# While the server restarts (an update takes a second or two), the answer keeps its error
+	# status, so search engines come back later, but carries the app without a rendered page:
+	# a visitor's browser builds the page itself.
+	handle_errors {
+		@page {
+			expression `{http.error.status_code} in [502, 503, 504]`
+			not path /api/* /robots.txt /sitemap.xml
+		}
+		handle @page {
+			root * /opt/astoria/current/dist
+			rewrite * /index.html
+			header Cache-Control "no-store"
+			file_server
+		}
 	}
 }

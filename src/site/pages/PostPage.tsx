@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
 import { Img } from '../../components/Img'
 import { paragraphs, tr } from '../../content/localized'
+import { normalizePost } from '../../content/normalize'
+import { usePageData } from '../../content/pageData'
 import type { Post } from '../../content/types'
 import { usePosts } from '../../content/usePosts'
 import { useLang } from '../../i18n/useLang'
@@ -12,17 +14,22 @@ import { fetchPost } from '../../lib/publicApi'
 import { PostCard } from '../sections/PostCard'
 import { useDocumentMeta } from '../useDocumentMeta'
 import { NotFoundView } from './NotFoundView'
+import { SiteLink } from '../SiteLink'
 import './pages.css'
 
-/** Looks the post up in the loaded list first; older posts are fetched one by one. */
+/** Looks the post up in the loaded list first; older posts come with the page or are fetched one by one. */
 function usePost(id: string): Post | null | undefined {
   const posts = usePosts()
   const fromList = posts?.find((p) => p.id === id)
-  const [fetched, setFetched] = useState<{ id: string; post: Post | null } | null>(null)
+  const fromPage = usePageData()?.post
+  const [fetched, setFetched] = useState<{ id: string; post: Post | null } | null>(() =>
+    fromPage ? { id: fromPage.id, post: fromPage.data === null ? null : normalizePost(fromPage.id, fromPage.data) } : null,
+  )
   const listLoaded = posts !== null
+  const known = fetched?.id === id
 
   useEffect(() => {
-    if (fromList || !listLoaded) return
+    if (fromList || !listLoaded || known) return
     let active = true
     fetchPost(id)
       .catch(() => null)
@@ -32,7 +39,7 @@ function usePost(id: string): Post | null | undefined {
     return () => {
       active = false
     }
-  }, [id, fromList, listLoaded])
+  }, [id, fromList, listLoaded, known])
 
   if (fromList) return fromList
   if (!listLoaded) return undefined
@@ -49,6 +56,7 @@ export function PostPage() {
   useDocumentMeta(
     post ? tr(post.title, lang) : post === null ? t('news.notFound') : undefined,
     post ? tr(post.excerpt, lang) : undefined,
+    post ? { image: post.image || undefined, type: 'article' } : undefined,
   )
 
   if (post === undefined) {
@@ -71,13 +79,13 @@ export function PostPage() {
   return (
     <article className="page post-page">
       <div className="container post-page__inner">
-        <Link to="/news" className="post-page__back">
+        <SiteLink to="/news" className="post-page__back">
           <ArrowLeft size={16} />
           {t('news.pageTitle')}
-        </Link>
+        </SiteLink>
         <header className="post-page__header">
           {post.date && (
-            <time className="post-card__date" dateTime={post.date}>
+            <time className="post-card__date" dateTime={post.date} suppressHydrationWarning>
               {formatDate(post.date, lang)}
             </time>
           )}
@@ -86,7 +94,7 @@ export function PostPage() {
         </header>
         {post.image && (
           <div className="post-page__cover">
-            <Img src={post.image} alt="" loading="eager" sizes="(max-width: 860px) 92vw, 820px" />
+            <Img src={post.image} alt={tr(post.title, lang)} loading="eager" sizes="(max-width: 860px) 92vw, 820px" />
           </div>
         )}
         <div className="prose post-page__body">

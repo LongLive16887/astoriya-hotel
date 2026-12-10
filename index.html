@@ -3,18 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!--head-->
+    <!-- Up to the closing "head" mark: the fallback for what the server writes for each page (server/pages.ts). -->
     <title>Astoria Boutique & SPA — бутик-отель в Самарканде</title>
     <meta
       name="description"
       content="Бутик-отель в центре Самарканда: элегантные номера с завтраком, крытый бассейн, сауна и хаммам, терраса с видом на город."
     />
-    <meta name="theme-color" content="#173029" />
-    <link rel="canonical" href="%SITE_URL%/" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Astoria Boutique & SPA" />
     <meta property="og:title" content="Astoria Boutique & SPA — бутик-отель в Самарканде" />
@@ -22,43 +17,14 @@
       property="og:description"
       content="Элегантные номера, крытый бассейн, сауна и хаммам, терраса с видом на Самарканд."
     />
-    <meta property="og:url" content="%SITE_URL%/" />
-    <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image" content="/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Hotel",
-        "name": "Astoria Boutique & SPA",
-        "description": "Boutique hotel with a SPA in the centre of Samarkand: indoor pool, sauna, hammam, terrace with city views and buffet breakfast.",
-        "telephone": "+998557050010",
-        "url": "%SITE_URL%/",
-        "image": "%SITE_URL%/images/facade.webp",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Abdurahmon Jomiy ko'chasi, 98",
-          "addressLocality": "Samarqand",
-          "addressCountry": "UZ"
-        },
-        "geo": { "@type": "GeoCoordinates", "latitude": 39.648261, "longitude": 66.956892 },
-        "checkinTime": "14:00",
-        "checkoutTime": "12:00",
-        "amenityFeature": [
-          { "@type": "LocationFeatureSpecification", "name": "Indoor pool", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Sauna", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Hammam", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Free Wi-Fi", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "24-hour front desk", "value": true }
-        ],
-        "sameAs": [
-          "https://t.me/astoria_boutique_hotel",
-          "https://www.instagram.com/astoria_boutique_hotel_/"
-        ]
-      }
-    </script>
+    <!--/head-->
+    <meta name="theme-color" content="#173029" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <style>
       /* Shown until the app starts; mirrors src/components/Splash. */
@@ -82,17 +48,15 @@
     </style>
   </head>
   <body>
-    <div id="root">
-      <div class="boot">
+    <div id="root"><!--app--><!-- The server puts the rendered page here; without it this splash is shown until the app starts. --><div class="boot">
         <svg viewBox="0 0 118.6 100" aria-hidden="true">
           <path
             fill="currentColor"
             d="M0 100L11.2 100L26.6 67.3L35.8 67.3L40.4 57.4L31.4 57.4L48.4 21.5L64.3 55.4L75.4 55.4L49.7 0L47.3 0ZM22.5 100L33.6 100L49 67.3L92.3 67.3L107.8 100L118.6 100L72.1 0L69.6 0L60.5 19.1L66.3 31L70.9 21.5L87.6 57.4L53.8 57.4L58.6 47L52.8 35.4ZM70.9 69.3L85.5 100L96.2 100L82.2 69.3Z"
           />
         </svg>
-      </div>
-    </div>
-    <noscript>Astoria Boutique &amp; SPA · +998 55 705 00 10 · Abdurahmon Jomiy ko'chasi, 98, Samarqand</noscript>
+      </div><!--/app--></div>
+    <!--data--><noscript>Astoria Boutique &amp; SPA · +998 55 705 00 10 · Abdurahmon Jomiy ko'chasi, 98, Samarqand</noscript><!--/data-->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

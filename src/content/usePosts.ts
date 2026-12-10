@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { readCache, writeCache } from '../lib/cache'
 import { fetchPublishedPosts } from '../lib/publicApi'
 import { normalizePost } from './normalize'
+import { usePageData } from './pageData'
 import type { Post } from './types'
 
 const CACHE_KEY = 'posts'
@@ -20,18 +21,22 @@ function loadPosts(): Promise<Post[]> {
   return request
 }
 
+const toPosts = (raw: unknown[]): Post[] => raw.map((p) => normalizePost(String((p as { id?: unknown } | null)?.id ?? ''), p))
+
 function cachedPosts(): Post[] | null {
   const cached = readCache<unknown[]>(CACHE_KEY)
-  if (!Array.isArray(cached)) return null
-  return cached.map((p) => normalizePost(String((p as { id?: unknown }).id ?? ''), p))
+  return Array.isArray(cached) ? toPosts(cached) : null
 }
 
 /** Published news, newest first. `null` while the first request is in flight. */
 export function usePosts(): Post[] | null {
-  const [posts, setPosts] = useState<Post[] | null>(cachedPosts)
+  // A page rendered by the server brings the newest posts along.
+  const fromPage = usePageData()?.posts
+  const [posts, setPosts] = useState<Post[] | null>(() => (fromPage ? toPosts(fromPage) : cachedPosts()))
 
   useEffect(() => {
     let active = true
+    if (fromPage) request ??= Promise.resolve(toPosts(fromPage))
     loadPosts()
       .then((fresh) => {
         if (active) setPosts(fresh)
@@ -44,7 +49,7 @@ export function usePosts(): Post[] | null {
     return () => {
       active = false
     }
-  }, [])
+  }, [fromPage])
 
   return posts
 }

@@ -28,14 +28,25 @@
   gap: clamp(40px, 6vw, 96px);
 }
 
+/* The heading holds the small descriptive line and the motto. It adds no look of its own:
+   each part is styled as when they were separate elements. */
+.hero__heading {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-wrap: inherit;
+}
+
 .hero__eyebrow {
   margin-bottom: 28px;
 }
 
 .hero .hero__title {
   display: grid;
+  font-family: var(--font-serif);
   font-size: clamp(2.7rem, 1.3rem + 4.1vw, 4.9rem);
   color: var(--ivory);
+  text-wrap: balance;
 }
 
 .hero__line {

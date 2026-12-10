@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import { serve } from '@hono/node-server'
 import { createApp } from './app'
@@ -52,7 +52,12 @@ switch (command) {
   case 'serve': {
     if (seedContent(db, Date.now())) console.log('New database: added the built-in content and sample news')
     if (listAdmins(db).length === 0) console.warn('No admins yet: add one with "admin:add <email>"')
-    const app = createApp({ db, config })
+    // With a built site next to the server, its pages are rendered here; the import is left out
+    // otherwise, because in development the React code (with its style sheets) is Vite's business.
+    const pages = config.template
+      ? { template: readFileSync(config.template, 'utf8'), render: (await import('../src/entry-server')).renderPage }
+      : undefined
+    const app = createApp({ db, config, pages })
     const server = serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (info) =>
       console.log(`Astoria ${config.version} listening on http://${info.address}:${info.port}, data in ${config.dataDir}`),
     )

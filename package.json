@@ -12,7 +12,7 @@
     "dev:api": "tsx watch server/main.ts",
     "admin": "tsx server/main.ts",
     "build": "tsc -b && vite build && npm run build:server",
-    "build:server": "esbuild server/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=build/server/index.mjs --log-level=warning",
+    "build:server": "node scripts/build-server.mjs",
     "start": "node build/server/index.mjs",
     "preview": "STATIC_DIR=dist node build/server/index.mjs",
     "package": "node scripts/package-release.mjs",

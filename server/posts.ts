@@ -27,6 +27,20 @@ export function listPublishedPosts(db: Db, limit: number, after?: { date: string
   return (rows as Row[]).map(toPost)
 }
 
+/** A published post and when it last changed; null for missing posts and drafts. */
+export function getPublishedPost(db: Db, id: string): { post: Post; updatedAt: number } | null {
+  const row = db.prepare('SELECT id, data, updated_at FROM posts WHERE id = ? AND published = 1').get(id) as
+    | (Row & { updated_at: number })
+    | undefined
+  return row ? { post: toPost(row), updatedAt: row.updated_at } : null
+}
+
+/** Ids of the published posts, newest first, with the time each last changed (for the sitemap). */
+export function listPublishedPostChanges(db: Db, limit: number): { id: string; updatedAt: number }[] {
+  const rows = db.prepare('SELECT id, updated_at FROM posts WHERE published = 1 ORDER BY date DESC, id DESC LIMIT ?').all(limit)
+  return (rows as { id: string; updated_at: number }[]).map((row) => ({ id: row.id, updatedAt: row.updated_at }))
+}
+
 /** Every post, drafts included, newest first. */
 export function listAllPosts(db: Db): Post[] {
   return (db.prepare('SELECT id, data FROM posts ORDER BY date DESC, id DESC').all() as Row[]).map(toPost)

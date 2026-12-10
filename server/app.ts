@@ -32,6 +32,7 @@ import {
 import { createBooking, deleteBooking, getBooking, isBookingStatus, listBookings, parseBookingRequest, updateBooking, type BookingFilter } from './bookings'
 import type { Config } from './config'
 import { getContent, getPublicContent, isContentKey, saveContent } from './content'
+import { createPages, type PageRenderer } from './pages'
 import type { Db } from './db'
 import { EventHub } from './events'
 import { deletePost, getPost, isPostId, listAllPosts, listPublishedPosts, savePost } from './posts'
@@ -41,6 +42,8 @@ import { MAX_UPLOAD_SIZE, UploadRejected, listUploads, saveUpload } from './uplo
 export interface AppOptions {
   db: Db
   config: Config
+  /** The built index.html and the renderer of the site's pages; without them only the API is served. */
+  pages?: { template: string; render: PageRenderer }
   events?: EventHub
   /** Clock, replaceable in tests. */
   now?: () => number
@@ -71,7 +74,10 @@ function int(value: string | undefined, min: number, max: number, fallback: numb
   return Number.isInteger(n) ? Math.min(max, Math.max(min, n)) : fallback
 }
 
-export function createApp({ db, config, events = new EventHub(), now = Date.now }: AppOptions) {
+/** Addresses that name a file, as opposed to a page. */
+const FILE_PATH = /\.[a-z0-9]{1,8}$/i
+
+export function createApp({ db, config, pages, events = new EventHub(), now = Date.now }: AppOptions) {
   const app = new Hono<Env>()
   const uploadsDir = path.join(config.dataDir, 'uploads')
   const limits = {
@@ -134,6 +140,8 @@ export function createApp({ db, config, events = new EventHub(), now = Date.now 
     await next()
     if (!c.res.headers.has('Cache-Control')) c.res.headers.set('Cache-Control', 'no-store')
     c.res.headers.set('X-Content-Type-Options', 'nosniff')
+    // Search engines may fetch the API while rendering pages, but its answers are not pages.
+    c.res.headers.set('X-Robots-Tag', 'noindex')
   })
 
   // --- Public API ---------------------------------------------------------------------------
@@ -386,13 +394,23 @@ export function createApp({ db, config, events = new EventHub(), now = Date.now 
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404))
 
-  // --- The site itself, for a local preview (in production Caddy serves these files) -----------
+  // --- The site itself -----------------------------------------------------------------------
 
   if (config.staticDir) {
-    const site = config.staticDir
+    // A local preview has no web server in front: the files of the site and the photos come from here.
+    const files = serveStatic({ root: config.staticDir })
     app.use('/uploads/*', serveStatic({ root: uploadsDir, rewriteRequestPath: (p) => p.replace(/^\/uploads/, '') }))
-    app.use('*', serveStatic({ root: site }))
-    app.get('*', serveStatic({ root: site, path: 'index.html' }))
+    // index.html is the template of the pages below, not a page.
+    app.use('*', (c, next) => (FILE_PATH.test(c.req.path) && c.req.path !== '/index.html' ? files(c, next) : next()))
+  }
+
+  if (pages) {
+    const site = createPages({ db, config, ...pages })
+    app.get('/robots.txt', site.robots)
+    app.get('/sitemap.xml', site.sitemap)
+    app.get('/admin', site.admin)
+    app.get('/admin/*', site.admin)
+    app.get('*', site.page)
   }
 
   return app

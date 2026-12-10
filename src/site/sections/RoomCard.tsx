@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BedDouble, ChevronLeft, ChevronRight, Maximize2, Users } from 'lucide-react'
 import { Img } from '../../components/Img'
@@ -9,6 +8,7 @@ import type { Room } from '../../content/types'
 import { useLang } from '../../i18n/useLang'
 import { formatUsd, formatUzs } from '../../lib/format'
 import { useOpenBooking } from '../booking/context'
+import { SiteLink } from '../SiteLink'
 import './RoomCard.css'
 
 export function RoomCard({ room }: { room: Room }) {
@@ -27,9 +27,9 @@ export function RoomCard({ room }: { room: Room }) {
     <article className="room-card reveal">
       <div className="room-card__media">
         {current ? (
-          <Link to={href} tabIndex={-1} aria-hidden="true">
-            <Img key={current} src={current} alt="" sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 400px" />
-          </Link>
+          <SiteLink to={href} tabIndex={-1} aria-hidden="true">
+            <Img key={current} src={current} alt={name} sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 400px" />
+          </SiteLink>
         ) : (
           <div className="room-card__placeholder">
             <LogoMark />
@@ -64,7 +64,7 @@ export function RoomCard({ room }: { room: Room }) {
 
       <div className="room-card__body">
         <h3 className="h-card room-card__title">
-          <Link to={href}>{name}</Link>
+          <SiteLink to={href}>{name}</SiteLink>
         </h3>
         {tr(room.summary, lang) && <p className="room-card__summary">{tr(room.summary, lang)}</p>}
         <ul className="room-card__meta">
@@ -89,12 +89,9 @@ export function RoomCard({ room }: { room: Room }) {
         <div className="room-card__footer">
           {room.priceUzs > 0 || room.priceUsd > 0 ? (
             <p className="room-card__price">
-              {room.priceUzs > 0 ? (
-                <strong>{formatUzs(room.priceUzs, lang)}</strong>
-              ) : (
-                <strong>{formatUsd(room.priceUsd)}</strong>
-              )}
-              <span>
+              {/* Formatted by the browser's own number rules, which may differ a little from the server's. */}
+              <strong suppressHydrationWarning>{room.priceUzs > 0 ? formatUzs(room.priceUzs, lang) : formatUsd(room.priceUsd)}</strong>
+              <span suppressHydrationWarning>
                 {t('units.perNight')}
                 {room.priceUzs > 0 && room.priceUsd > 0 && ` · ≈ ${formatUsd(room.priceUsd)}`}
               </span>
@@ -103,9 +100,9 @@ export function RoomCard({ room }: { room: Room }) {
             <span />
           )}
           <div className="room-card__actions">
-            <Link to={href} className="btn btn--outline btn--sm">
+            <SiteLink to={href} className="btn btn--outline btn--sm">
               {t('actions.details')}
-            </Link>
+            </SiteLink>
             <button type="button" className="btn btn--primary btn--sm" onClick={() => openBooking({ roomId: room.id })}>
               {t('actions.book')}
             </button>

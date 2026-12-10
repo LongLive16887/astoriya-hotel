@@ -1,14 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { I18nextProvider } from 'react-i18next'
 import { RouteError } from './components/RouteError'
 import { Splash } from './components/Splash'
-import { ContentProvider } from './content/ContentProvider'
-import { SiteLayout } from './site/layout/SiteLayout'
-import { HomePage } from './site/pages/HomePage'
-import { NewsPage } from './site/pages/NewsPage'
-import { NotFoundPage } from './site/pages/NotFoundPage'
-import { PostPage } from './site/pages/PostPage'
-import { RoomPage } from './site/pages/RoomPage'
+import { i18nFor } from './i18n'
+import { siteRoutes } from './routes'
 
 // The admin panel is downloaded only when someone opens /admin.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -16,29 +12,17 @@ const AdminApp = lazy(() => import('./admin/AdminApp'))
 const router = createBrowserRouter([
   {
     path: '/admin/*',
-    element: (
-      <Suspense fallback={<Splash />}>
-        <AdminApp />
-      </Suspense>
-    ),
     // The admin panel is in Russian whatever language the site was last shown in.
+    element: (
+      <I18nextProvider i18n={i18nFor('ru')}>
+        <Suspense fallback={<Splash />}>
+          <AdminApp />
+        </Suspense>
+      </I18nextProvider>
+    ),
     errorElement: <RouteError lang="ru" />,
   },
-  {
-    element: (
-      <ContentProvider>
-        <SiteLayout />
-      </ContentProvider>
-    ),
-    errorElement: <RouteError />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: 'rooms/:roomId', element: <RoomPage /> },
-      { path: 'news', element: <NewsPage /> },
-      { path: 'news/:postId', element: <PostPage /> },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
+  ...siteRoutes,
 ])
 
 export default function App() {

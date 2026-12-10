@@ -78,6 +78,9 @@ export interface SiteSettings {
   checkOut: string
   /** Guests can send booking requests from the site. When off, the site only shows how to contact the hotel. */
   bookingForm: boolean
+  /** Codes that prove to Google Search Console and Yandex Webmaster that the site is the hotel's; empty when unused. */
+  googleVerification: string
+  yandexVerification: string
   hero: {
     title: Localized
     subtitle: Localized

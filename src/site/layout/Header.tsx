@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Menu, Phone, X } from 'lucide-react'
 import { Logo } from '../../components/Logo'
@@ -9,6 +9,7 @@ import { instagramHref, telegramHref, telHref } from '../../lib/links'
 import { useOpenBooking } from '../booking/context'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { sectionLink, useNavSections } from './nav'
+import { SiteLink } from '../SiteLink'
 import './Header.css'
 
 /**
@@ -21,7 +22,7 @@ export function Header({ overlay }: { overlay: boolean }) {
   const openBooking = useOpenBooking()
   const sections = useNavSections()
   const location = useLocation()
-  const [scrolled, setScrolled] = useState(() => window.scrollY > 24)
+  const [scrolled, setScrolled] = useState(false)
   // The menu belongs to the page it was opened on, so any navigation closes it.
   const [menuKey, setMenuKey] = useState<string | null>(null)
   const menuOpen = menuKey === location.key
@@ -29,6 +30,7 @@ export function Header({ overlay }: { overlay: boolean }) {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -52,15 +54,15 @@ export function Header({ overlay }: { overlay: boolean }) {
   return (
     <header className={`site-header ${solid ? 'is-solid' : ''} ${light ? 'is-light' : ''} ${menuOpen ? 'is-open' : ''}`}>
       <div className="container site-header__bar">
-        <Link to="/" className="site-header__logo">
+        <SiteLink to="/" className="site-header__logo">
           <Logo />
-        </Link>
+        </SiteLink>
 
         <nav className="site-header__nav" aria-label={t('a11y.mainNav')}>
           {sections.map((item) => (
-            <Link key={item.id} to={sectionLink(item.id)} className="site-header__link">
+            <SiteLink key={item.id} to={sectionLink(item.id)} className="site-header__link">
               {t(item.label)}
-            </Link>
+            </SiteLink>
           ))}
         </nav>
 
@@ -90,7 +92,7 @@ export function Header({ overlay }: { overlay: boolean }) {
         <div className="container mobile-menu__inner">
           <nav className="mobile-menu__nav" aria-label={t('a11y.mainNav')}>
             {sections.map((item, i) => (
-              <Link
+              <SiteLink
                 key={item.id}
                 to={sectionLink(item.id)}
                 className="mobile-menu__link"
@@ -98,7 +100,7 @@ export function Header({ overlay }: { overlay: boolean }) {
                 onClick={() => setMenuOpen(false)}
               >
                 {t(item.label)}
-              </Link>
+              </SiteLink>
             ))}
           </nav>
           <LanguageSwitcher className="mobile-menu__lang" />

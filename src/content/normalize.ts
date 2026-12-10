@@ -68,6 +68,8 @@ export function normalizeSettings(raw: unknown, d: SiteSettings): SiteSettings {
     checkIn: str(o.checkIn, d.checkIn),
     checkOut: str(o.checkOut, d.checkOut),
     bookingForm: bool(o.bookingForm, d.bookingForm),
+    googleVerification: str(o.googleVerification, d.googleVerification),
+    yandexVerification: str(o.yandexVerification, d.yandexVerification),
     hero: {
       title: loc(hero.title, d.hero.title),
       subtitle: loc(hero.subtitle, d.hero.subtitle),

@@ -52,7 +52,7 @@ export function Reviews() {
               <span className="review__meta">
                 <Stars value={current.rating} />
                 {current.source && <span>{t('reviews.source', { source: current.source })}</span>}
-                {current.date && <span>{formatMonth(current.date, lang)}</span>}
+                {current.date && <span suppressHydrationWarning>{formatMonth(current.date, lang)}</span>}
               </span>
             )}
           </figcaption>

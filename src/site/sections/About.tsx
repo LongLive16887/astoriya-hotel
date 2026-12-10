@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { Img } from '../../components/Img'
@@ -6,6 +5,7 @@ import { useContent } from '../../content/context'
 import { paragraphs, tr } from '../../content/localized'
 import { useLang } from '../../i18n/useLang'
 import { sectionLink } from '../layout/nav'
+import { SiteLink } from '../SiteLink'
 import './About.css'
 
 export function About() {
@@ -48,10 +48,10 @@ export function About() {
               ))}
             </ul>
           )}
-          <Link to={sectionLink('rooms')} className="link-arrow reveal">
+          <SiteLink to={sectionLink('rooms')} className="link-arrow reveal">
             {t('about.cta')}
             <ArrowRight />
-          </Link>
+          </SiteLink>
         </div>
       </div>
     </section>

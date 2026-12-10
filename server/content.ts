@@ -38,6 +38,12 @@ export function getPublicContent(db: Db): { docs: Partial<Record<ContentKey, unk
   return { docs, etag: `"${rows.map((r) => `${r.key}.${r.version}`).join('-')}"` }
 }
 
+/** When each content document last changed, in milliseconds (for the sitemap). */
+export function getContentChanges(db: Db): Partial<Record<ContentKey, number>> {
+  const rows = db.prepare('SELECT key, updated_at FROM content').all() as { key: string; updated_at: number }[]
+  return Object.fromEntries(rows.filter((row) => isContentKey(row.key)).map((row) => [row.key, row.updated_at]))
+}
+
 export type SaveResult = { ok: true; version: number; data: unknown } | { ok: false; current: ContentDoc | null }
 
 /** Saves a document if it has not changed since `baseVersion` (0 for one that does not exist yet). */

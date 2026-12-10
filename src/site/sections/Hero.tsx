@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useContent } from '../../content/context'
 import { tr } from '../../content/localized'
 import { useLang } from '../../i18n/useLang'
 import { useOpenBooking } from '../booking/context'
 import { sectionLink } from '../layout/nav'
+import { SiteLink } from '../SiteLink'
 import './Hero.css'
 
 // React 18 does not know the camelCase prop yet, so pass the attribute as is.
@@ -30,23 +30,26 @@ export function Hero() {
       <div className="hero__pattern" aria-hidden="true" />
       <div className="container hero__inner">
         <div className="hero__content">
-          <p className="eyebrow eyebrow--light hero__eyebrow">{t('hero.eyebrow')}</p>
-          <h1 id="hero-title" className="h-display hero__title">
-            {plain.map((line, i) => (
-              <span key={i} className="hero__line">
-                {line}
-              </span>
-            ))}
-            {accent && <span className="hero__line accent">{accent}</span>}
+          {/* One heading: what the place is ("Boutique hotel & SPA · Samarkand"), then the motto. */}
+          <h1 id="hero-title" className="hero__heading">
+            <span className="eyebrow eyebrow--light hero__eyebrow">{t('hero.eyebrow')}</span>{' '}
+            <span className="h-display hero__title">
+              {plain.map((line, i) => (
+                <span key={i} className="hero__line">
+                  {line}{' '}
+                </span>
+              ))}
+              {accent && <span className="hero__line accent">{accent}</span>}
+            </span>
           </h1>
           <p className="lead hero__subtitle">{tr(settings.hero.subtitle, lang)}</p>
           <div className="hero__actions">
             <button type="button" className="btn btn--brass" onClick={() => openBooking()}>
               {t('actions.bookRoom')}
             </button>
-            <Link className="btn btn--outline-light" to={sectionLink('rooms')}>
+            <SiteLink className="btn btn--outline-light" to={sectionLink('rooms')}>
               {t('actions.viewRooms')}
-            </Link>
+            </SiteLink>
           </div>
         </div>
 

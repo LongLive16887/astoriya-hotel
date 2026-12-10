@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from 'lucide-react'
 import { emptyLocalized } from '../../content/localized'
 import type { Highlight, SiteSettings } from '../../content/types'
 import { safeMapEmbed } from '../../lib/links'
+import { isVerificationCode, verificationCode } from '../../lib/verification'
 import { errorMessage, useToast } from '../components/feedback'
 import { ImageField } from '../components/ImageFields'
 import { Field, LocalizedField } from '../components/LocalizedField'
@@ -49,6 +50,10 @@ function SettingsForm({ initial, error }: { initial: SiteSettings; error: string
     }
     if (s.mapEmbedUrl.trim() && !safeMapEmbed(s.mapEmbedUrl)) {
       toast.error('Ссылка для встраивания карты должна начинаться с https://www.google.com/maps/embed')
+      return
+    }
+    if ([s.googleVerification, s.yandexVerification].some((code) => code && !isVerificationCode(code))) {
+      toast.error('Код подтверждения состоит из латинских букв, цифр, «-» и «_». Скопируйте его ещё раз')
       return
     }
     setSaving(true)
@@ -161,6 +166,33 @@ function SettingsForm({ initial, error }: { initial: SiteSettings; error: string
                 step="0.000001"
                 value={s.location.lng}
                 onChange={(e) => set('location', { ...s.location, lng: Number(e.target.value) })}
+              />
+            </Field>
+          </div>
+        </section>
+
+        <section className="a-card">
+          <h2 className="a-card__title">Поисковые системы</h2>
+          <p className="a-hint">
+            Чтобы Google и Яндекс быстрее находили страницы сайта, подтвердите, что сайт ваш: добавьте его в Google Search Console и
+            Яндекс Вебмастер, выберите подтверждение «HTML-тег» и вставьте сюда код из тега. Затем укажите там карту сайта:
+            sitemap.xml.
+          </p>
+          <div className="a-grid-2">
+            <Field label="Google Search Console" hint="Код из тега google-site-verification; можно вставить тег целиком.">
+              <input
+                className="a-input"
+                value={s.googleVerification}
+                onChange={(e) => set('googleVerification', verificationCode(e.target.value))}
+                spellCheck={false}
+              />
+            </Field>
+            <Field label="Яндекс Вебмастер" hint="Код из тега yandex-verification; можно вставить тег целиком.">
+              <input
+                className="a-input"
+                value={s.yandexVerification}
+                onChange={(e) => set('yandexVerification', verificationCode(e.target.value))}
+                spellCheck={false}
               />
             </Field>
           </div>

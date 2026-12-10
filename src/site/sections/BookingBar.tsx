@@ -4,7 +4,8 @@ import { ArrowRight } from 'lucide-react'
 import { useContent } from '../../content/context'
 import { tr } from '../../content/localized'
 import { useLang } from '../../i18n/useLang'
-import { addDaysIso, todayIso } from '../../lib/format'
+import { addDaysIso } from '../../lib/format'
+import { useToday } from '../../lib/useToday'
 import { useOpenBooking } from '../booking/context'
 import './BookingBar.css'
 
@@ -20,7 +21,7 @@ function BookingBarForm() {
   const { rooms } = useContent()
   const openBooking = useOpenBooking()
   const id = useId()
-  const today = todayIso()
+  const today = useToday()
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState(2)
@@ -39,7 +40,7 @@ function BookingBarForm() {
           <input
             id={`${id}-in`}
             type="date"
-            min={today}
+            min={today || undefined}
             value={checkIn}
             onChange={(e) => {
               const value = e.target.value
@@ -53,7 +54,7 @@ function BookingBarForm() {
           <input
             id={`${id}-out`}
             type="date"
-            min={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)}
+            min={checkIn ? addDaysIso(checkIn, 1) : today ? addDaysIso(today, 1) : undefined}
             value={checkOut}
             onChange={(e) => setCheckOut(e.target.value)}
           />

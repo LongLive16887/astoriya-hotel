@@ -37,6 +37,8 @@ export const DEFAULT_CONTENT: SiteContent = {
     checkIn: '14:00',
     checkOut: '12:00',
     bookingForm: false,
+    googleVerification: '',
+    yandexVerification: '',
     hero: {
       title: {
         uz: 'Bir marta qoling,\nxotiralar qoladi\nabadiy',

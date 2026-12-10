@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BedDouble, Clock, Images, Maximize2, Phone, Users } from 'lucide-react'
 import { TelegramIcon, WhatsAppIcon } from '../../components/BrandIcons'
@@ -12,7 +12,8 @@ import { paragraphs, tr } from '../../content/localized'
 import type { Room } from '../../content/types'
 import { useLang } from '../../i18n/useLang'
 import { BOOKING_LIMITS } from '../../lib/booking'
-import { addDaysIso, formatUsd, formatUzs, todayIso } from '../../lib/format'
+import { addDaysIso, formatUsd, formatUzs } from '../../lib/format'
+import { useToday } from '../../lib/useToday'
 import { telegramHref, telHref, whatsappHref } from '../../lib/links'
 import { useOpenBooking } from '../booking/context'
 import { sectionLink } from '../layout/nav'
@@ -20,6 +21,7 @@ import { RoomCard } from '../sections/RoomCard'
 import { SectionHeading } from '../sections/SectionHeading'
 import { useDocumentMeta } from '../useDocumentMeta'
 import { NotFoundView } from './NotFoundView'
+import { SiteLink } from '../SiteLink'
 import './pages.css'
 
 export function RoomPage() {
@@ -29,14 +31,14 @@ export function RoomPage() {
   const { rooms } = useContent()
   const room = rooms.find((r) => r.id === roomId && r.visible)
 
-  useDocumentMeta(room ? tr(room.name, lang) : t('rooms.notFound'), room ? tr(room.summary, lang) : undefined)
+  useDocumentMeta(room ? tr(room.name, lang) : t('rooms.notFound'), room ? tr(room.summary, lang) : undefined, { image: room?.images[0] })
 
   if (!room) {
     return (
       <NotFoundView title={t('rooms.notFound')} text={t('rooms.notFoundText')}>
-        <Link className="btn btn--outline" to={sectionLink('rooms')}>
+        <SiteLink className="btn btn--outline" to={sectionLink('rooms')}>
           {t('actions.viewRooms')}
-        </Link>
+        </SiteLink>
       </NotFoundView>
     )
   }
@@ -60,9 +62,9 @@ function RoomDetails({ room, others }: { room: Room; others: Room[] }) {
     <article className="page room-page">
       <div className="container">
         <nav className="breadcrumbs" aria-label={t('a11y.breadcrumb')}>
-          <Link to="/">{settings.hotelName}</Link>
+          <SiteLink to="/">{settings.hotelName}</SiteLink>
           <span aria-hidden="true">/</span>
-          <Link to={sectionLink('rooms')}>{t('nav.rooms')}</Link>
+          <SiteLink to={sectionLink('rooms')}>{t('nav.rooms')}</SiteLink>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{name}</span>
         </nav>
@@ -73,7 +75,7 @@ function RoomDetails({ room, others }: { room: Room; others: Room[] }) {
           {summary && <p className="lead">{summary}</p>}
         </header>
 
-        <RoomGallery images={images} onOpen={setLightbox} />
+        <RoomGallery images={images} name={name} onOpen={setLightbox} />
 
         <div className="room-page__layout">
           <div className="room-page__main">
@@ -161,8 +163,8 @@ function BookingCard({ room }: { room: Room }) {
 
   const price = (room.priceUzs > 0 || room.priceUsd > 0) && (
     <p className="booking-card__price">
-      <strong>{room.priceUzs > 0 ? formatUzs(room.priceUzs, lang) : formatUsd(room.priceUsd)}</strong>
-      <span>
+      <strong suppressHydrationWarning>{room.priceUzs > 0 ? formatUzs(room.priceUzs, lang) : formatUsd(room.priceUsd)}</strong>
+      <span suppressHydrationWarning>
         {t('rooms.priceNote')}
         {room.priceUzs > 0 && room.priceUsd > 0 && ` · ≈ ${formatUsd(room.priceUsd)}`}
       </span>
@@ -216,7 +218,7 @@ function BookingCardForm({ room, price, policies }: { room: Room; price: ReactNo
   // A request can book at most BOOKING_LIMITS.maxAdults adults, even for a bigger room.
   const maxAdults = Math.max(1, Math.min(room.guests, BOOKING_LIMITS.maxAdults))
   const [adults, setAdults] = useState(Math.min(2, maxAdults))
-  const today = todayIso()
+  const today = useToday()
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -235,7 +237,7 @@ function BookingCardForm({ room, price, policies }: { room: Room; price: ReactNo
             id={`${id}-in`}
             className="field__control"
             type="date"
-            min={today}
+            min={today || undefined}
             value={checkIn}
             onChange={(e) => {
               const value = e.target.value
@@ -252,7 +254,7 @@ function BookingCardForm({ room, price, policies }: { room: Room; price: ReactNo
             id={`${id}-out`}
             className="field__control"
             type="date"
-            min={checkIn ? addDaysIso(checkIn, 1) : addDaysIso(today, 1)}
+            min={checkIn ? addDaysIso(checkIn, 1) : today ? addDaysIso(today, 1) : undefined}
             value={checkOut}
             onChange={(e) => setCheckOut(e.target.value)}
           />
@@ -290,7 +292,7 @@ function BookingCardForm({ room, price, policies }: { room: Room; price: ReactNo
   )
 }
 
-function RoomGallery({ images, onOpen }: { images: string[]; onOpen: (index: number) => void }) {
+function RoomGallery({ images, name, onOpen }: { images: string[]; name: string; onOpen: (index: number) => void }) {
   const { t } = useTranslation()
   if (images.length === 0) {
     return (
@@ -311,7 +313,7 @@ function RoomGallery({ images, onOpen }: { images: string[]; onOpen: (index: num
           onClick={() => onOpen(i)}
           aria-label={t('a11y.photo', { n: i + 1, total: images.length })}
         >
-          <Img src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'} sizes="(max-width: 640px) 86vw, 66vw" />
+          <Img src={src} alt={name} loading={i === 0 ? 'eager' : 'lazy'} sizes="(max-width: 640px) 86vw, 66vw" />
           {i === shown.length - 1 && hidden > 0 && (
             <span className="room-gallery__more">
               <Images size={18} /> +{hidden}

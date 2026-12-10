@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { Img } from '../../components/Img'
@@ -7,6 +6,7 @@ import { tr } from '../../content/localized'
 import type { Post } from '../../content/types'
 import { useLang } from '../../i18n/useLang'
 import { formatDate } from '../../lib/format'
+import { SiteLink } from '../SiteLink'
 import './PostCard.css'
 
 /** `headingLevel` 2 on the news page, where the cards come right under the page title. */
@@ -29,14 +29,14 @@ export function PostCard({ post, headingLevel = 3 }: { post: Post; headingLevel?
       </div>
       <div className="post-card__body">
         {post.date && (
-          <time className="post-card__date" dateTime={post.date}>
+          <time className="post-card__date" dateTime={post.date} suppressHydrationWarning>
             {formatDate(post.date, lang)}
           </time>
         )}
         <Heading className="post-card__title">
-          <Link to={`/news/${post.id}`} className="post-card__link">
+          <SiteLink to={`/news/${post.id}`} className="post-card__link">
             {tr(post.title, lang)}
-          </Link>
+          </SiteLink>
         </Heading>
         {excerpt && <p className="post-card__excerpt">{excerpt}</p>}
         <span className="post-card__more" aria-hidden="true">

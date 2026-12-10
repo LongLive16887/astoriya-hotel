@@ -12,10 +12,11 @@ export function MobileActionBar() {
   const { t } = useTranslation()
   const { settings } = useContent()
   const openBooking = useOpenBooking()
-  const [visible, setVisible] = useState(() => window.scrollY > 420)
+  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 420)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])

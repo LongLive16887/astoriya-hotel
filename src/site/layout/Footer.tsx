@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { Logo } from '../../components/Logo'
@@ -8,6 +7,7 @@ import { tr } from '../../content/localized'
 import { useLang } from '../../i18n/useLang'
 import { instagramHref, telegramHref, telHref, whatsappHref } from '../../lib/links'
 import { sectionLink, useNavSections } from './nav'
+import { SiteLink } from '../SiteLink'
 import './Footer.css'
 
 export function Footer() {
@@ -22,9 +22,9 @@ export function Footer() {
       <div className="container">
         <div className="site-footer__grid">
           <div className="site-footer__brand">
-            <Link to="/">
+            <SiteLink to="/">
               <Logo />
-            </Link>
+            </SiteLink>
             <p>{t('footer.tagline')}</p>
             <div className="site-footer__social">
               {settings.telegram && (
@@ -50,11 +50,11 @@ export function Footer() {
             <ul>
               {sections.map((item) => (
                 <li key={item.id}>
-                  <Link to={sectionLink(item.id)}>{t(item.label)}</Link>
+                  <SiteLink to={sectionLink(item.id)}>{t(item.label)}</SiteLink>
                 </li>
               ))}
               <li>
-                <Link to="/news">{t('nav.news')}</Link>
+                <SiteLink to="/news">{t('nav.news')}</SiteLink>
               </li>
             </ul>
           </nav>
@@ -87,7 +87,8 @@ export function Footer() {
         </div>
 
         <div className="site-footer__bottom">
-          <p>
+          {/* The year can differ between the server and a visitor around New Year. */}
+          <p suppressHydrationWarning>
             © {year} {settings.hotelName}. {t('footer.rights')}
           </p>
         </div>

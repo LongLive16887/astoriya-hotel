@@ -31,7 +31,7 @@ async function setup({ bookingForm = true } = {}) {
   const app = createApp({
     db,
     events,
-    config: { port: 0, host: '127.0.0.1', dataDir, trustProxy: true, staticDir: null, version: 'test' },
+    config: { port: 0, host: '127.0.0.1', dataDir, trustProxy: true, staticDir: null, template: null, version: 'test' },
     now: () => clock,
   })
   const request = async (url: string, init: RequestInit = {}): Promise<TestResponse> =>
@@ -255,7 +255,7 @@ describe('admin API', () => {
   it('stores only real images', async () => {
     const { login, request, dataDir } = await setup()
     const { cookie } = await login()
-    const upload = (type: string, bytes: Uint8Array) =>
+    const upload = (type: string, bytes: Uint8Array<ArrayBuffer>) =>
       request('/api/admin/uploads', { method: 'POST', headers: { cookie, 'content-type': type }, body: bytes })
     const webp = new Uint8Array([...Buffer.from('RIFF'), 0, 0, 0, 0, ...Buffer.from('WEBPVP8 '), 1, 2, 3])
     const ok = await upload('image/webp', webp)

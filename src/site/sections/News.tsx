@@ -1,9 +1,9 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { usePosts } from '../../content/usePosts'
 import { PostCard } from './PostCard'
 import { SectionHeading } from './SectionHeading'
+import { SiteLink } from '../SiteLink'
 
 const HOME_COUNT = 3
 
@@ -18,10 +18,10 @@ export function News() {
         <div className="section-row">
           <SectionHeading id="news-title" eyebrow={t('news.eyebrow')} title={t('news.title')} />
           {posts.length > HOME_COUNT && (
-            <Link to="/news" className="link-arrow reveal">
+            <SiteLink to="/news" className="link-arrow reveal">
               {t('actions.allNews')}
               <ArrowRight />
-            </Link>
+            </SiteLink>
           )}
         </div>
         <div className="posts-grid">
